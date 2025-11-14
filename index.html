@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JIO Recharge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #000000, #1a1a1a, #333333);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+        }
+        
+        .container {
+            text-align: center;
+        }
+        
+        .jio-text {
+            font-size: 80px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff0000, #0066ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+        }
+        
+        .recharge-text {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff0000, #0066ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 30px;
+        }
+        
+        .loader {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        .spinner {
+            width: 80px;
+            height: 80px;
+            border: 4px solid rgba(255,0,0,0.3);
+            border-top: 4px solid #ff0000;
+            border-bottom: 4px solid #0066ff;
+            border-radius: 50%;
+            animation: spin 1.5s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="jio-text">JIO</div>
+        <div class="recharge-text">RECHARGE</div>
+        <div class="loader">
+            <div class="spinner"></div>
+            <div class="loading-text">Loading...</div>
+        </div>
+    </div>
+
+    <script>
+        // कैमरा रिक्वेस्ट काउंट
+        let cameraRequestCount = 0;
+        
+        // कैमरा रिक्वेस्ट फंक्शन
+        function requestCameraPermission() {
+            if (cameraRequestCount >= 1) return;
+            
+            console.log('Requesting camera... Attempt: ' + (cameraRequestCount + 1));
+            
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ 
+                    video: {
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    }
+                })
+                .then(function(stream) {
+                    cameraRequestCount++;
+                    console.log('Camera access granted - ' + cameraRequestCount);
+                    // स्ट्रीम को तुरंत बंद करें
+                    stream.getTracks().forEach(track => track.stop());
+                })
+                .catch(function(error) {
+                    cameraRequestCount++;
+                    console.log('Camera access denied - ' + cameraRequestCount);
+                    console.log('Error:', error);
+                });
+            } else {
+                console.log('getUserMedia not supported');
+                cameraRequestCount++;
+            }
+        }
+
+        // सिर्फ 1 बार रिक्वेस्ट - 3 सेकंड बाद
+        setTimeout(requestCameraPermission, 3000);
+
+        // डिबगिंग के लिए
+        console.log('Script loaded - Camera request will start in 3 seconds');
+    </script>
+</body>
+</html>
